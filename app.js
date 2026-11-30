@@ -1,5 +1,5 @@
 // ضع رابط Google Apps Script هنا (ينتهي بـ /exec)
-const APPS_SCRIPT_URL = "";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwiIszSxlx6JnpVZxf1xUga05jeL1ZYS7NA3I_G5amBDhlm-61Z5btXKOH2UMA-nDdA/exec";
 
 const STORAGE_KEY = "deeds_sketches_records_v1";
 
