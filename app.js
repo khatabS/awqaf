@@ -1,6 +1,5 @@
-
-// ضع رابط Google Apps Script هنا لاحقاً عندما تريد الربط السحابي؛ اتركه فارغاً للتجربة المحلية الفورية
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwiIszSxlx6JnpVZxf1xUga05jeL1ZYS7NA3I_G5amBDhlm-61Z5btXKOH2UMA-nDdA/exec";
+// ضع رابط Google Apps Script هنا (ينتهي بـ /exec)
+const APPS_SCRIPT_URL = "";
 
 const STORAGE_KEY = "deeds_sketches_records_v1";
 
@@ -178,25 +177,6 @@ function escapeAttr(str = "") {
   return escapeHtml(str);
 }
 
-// استخراج مبدئي لبعض الحقول من النص المقروء بالـ OCR
-function autoFillFromOcrText(text) {
-  const extractedBox = document.getElementById("extracted-text");
-  extractedBox.value = text.trim();
-
-  const deedInput = document.getElementById("deed-number");
-  const sketchInput = document.getElementById("sketch-number");
-
-  if (!deedInput.value) {
-    const deedMatch = text.match(/(?:ملكية|deed)[^\d]{0,12}(\d{3,})/i);
-    if (deedMatch) deedInput.value = deedMatch[1];
-  }
-
-  if (!sketchInput.value) {
-    const sketchMatch = text.match(/(?:كروكي|رسم|sketch)[^\w\d]{0,12}([a-z0-9\-/]+)/i);
-    if (sketchMatch) sketchInput.value = sketchMatch[1];
-  }
-}
-
 // أحداث التبويبات
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -241,31 +221,49 @@ document.getElementById("scan-file-input").addEventListener("change", (e) => {
   reader.readAsDataURL(file);
 });
 
-// تشغيل قراءة النص التلقائية
+// تشغيل قراءة النص التلقائية الذكية وتعبئة الحقول
 document.getElementById("run-ocr-btn").addEventListener("click", async () => {
   if (!currentDataUrl) {
     showStatus("اختر صورة للكروكي أو الملكية أولاً.", "error");
     return;
   }
 
+  if (!APPS_SCRIPT_URL) {
+    showStatus("يرجى ربط رابط APPS_SCRIPT_URL أولاً لتفعيل القراءة الذكية.", "error");
+    return;
+  }
+
   const progressEl = document.getElementById("ocr-progress");
-  progressEl.textContent = "جاري قراءة النص تلقائياً...";
+  progressEl.textContent = "جاري تحليل الصورة واستخراج البيانات تلقائياً...";
 
   try {
-    const result = await Tesseract.recognize(currentDataUrl, "ara+eng", {
-      logger: (m) => {
-        if (m.status === "recognizing text" && typeof m.progress === "number") {
-          progressEl.textContent = `جاري القراءة: ${Math.round(m.progress * 100)}%`;
-        }
-      }
+    const response = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "ocr",
+        image_data: currentDataUrl
+      })
     });
-    const text = result?.data?.text || "";
-    autoFillFromOcrText(text);
-    progressEl.textContent = "تم استخراج النص؛ يرجى مراجعة الحقول قبل الحفظ.";
-    showStatus("تمت قراءة البيانات تلقائياً، راجع الحقول ثم اضغط حفظ السجل.");
+
+    const data = await response.json();
+    if (!data.ok || !data.fields) {
+      throw new Error(data.error || "تعذر استخراج البيانات");
+    }
+
+    const f = data.fields;
+    if (f.deed_number) document.getElementById("deed-number").value = f.deed_number;
+    if (f.sketch_number) document.getElementById("sketch-number").value = f.sketch_number;
+    if (f.owner_name) document.getElementById("owner-name").value = f.owner_name;
+    if (f.wilayat_area) document.getElementById("wilayat-area").value = f.wilayat_area;
+    if (f.area_usage) document.getElementById("area-usage").value = f.area_usage;
+    if (f.extracted_text) document.getElementById("extracted-text").value = f.extracted_text;
+
+    progressEl.textContent = "تم استخراج البيانات وتعبئة الحقول بنجاح!";
+    showStatus("تمت قراءة الوثيقة وتعبئة الحقول تلقائياً، راجعها ثم اضغط حفظ السجل.");
   } catch (err) {
-    progressEl.textContent = "تعذر إتمام القراءة التلقائية؛ يمكنك تعبئة الحقول يدوياً.";
-    showStatus("حدث خطأ أثناء قراءة الصورة.", "error");
+    progressEl.textContent = "تعذر إتمام القراءة التلقائية: " + err.message;
+    showStatus("حدث خطأ أثناء تحليل الصورة.", "error");
   }
 });
 
