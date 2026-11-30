@@ -1,1 +1,132 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة والبحث في الملكيات والكروكيات</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- مكتبة قراءة النصوص من الصور (OCR) في المتصفح -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="container">
+      <h1>نظام إدارة والبحث في الملكيات والكروكيات</h1>
+      <p class="subtitle">بحث فوري برقم الملكية أو رقم الكروكي أو اسم المالك + قراءة تلقائية للمسح</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- أزرار التنقل -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="search-tab" type="button">البحث والاستعلام</button>
+      <button class="tab-btn" data-tab="add-tab" type="button">إضافة / مسح ملكية أو كروكي</button>
+    </nav>
+
+    <!-- شريط الحالة -->
+    <div id="status-banner" class="status-banner hidden" role="status"></div>
+
+    <!-- قسم البحث -->
+    <section id="search-tab" class="tab-panel active">
+      <div class="card">
+        <div class="search-controls">
+          <div class="field-group grow">
+            <label for="search-input">ابحث برقم الملكية، رقم الكروكي، أو اسم المالك</label>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="مثال: 10452 أو SK-889 أو اسم المالك..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="search-scope">نطاق البحث</label>
+            <select id="search-scope">
+              <option value="all">الكل (ملكية + كروكي + مالك)</option>
+              <option value="deed">رقم الملكية فقط</option>
+              <option value="sketch">رقم الكروكي فقط</option>
+              <option value="owner">اسم المالك فقط</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span id="results-count">عدد السجلات المطابقة: 0</span>
+          <button id="clear-search-btn" class="btn btn-secondary btn-sm" type="button">مسح البحث</button>
+        </div>
+      </div>
+
+      <div id="results-list" class="results-grid"></div>
+    </section>
+
+    <!-- قسم الإضافة والمسح -->
+    <section id="add-tab" class="tab-panel">
+      <div class="card">
+        <h2>1. مسح / رفع صورة الكروكي أو الملكية (قراءة تلقائية)</h2>
+        <p class="hint">اختر صورة أو التقطها بالكاميرا لاستخراج البيانات تلقائياً، ثم راجع الحقول وعدّلها قبل الحفظ.</p>
+
+        <div class="ocr-bar">
+          <input type="file" id="scan-file-input" accept="image/*,application/pdf" />
+          <button id="run-ocr-btn" class="btn btn-secondary" type="button">قراءة النص تلقائياً من الصورة</button>
+        </div>
+
+        <div id="ocr-progress" class="progress-text"></div>
+
+        <div class="preview-box hidden" id="preview-box">
+          <img id="scan-preview" alt="معاينة الكروكي أو الملكية" />
+        </div>
+      </div>
+
+      <form id="record-form" class="card">
+        <h2>2. بيانات الملكية والكروكي</h2>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="deed-number">رقم الملكية *</label>
+            <input type="text" id="deed-number" required placeholder="مثال: 123456" />
+          </div>
+
+          <div class="field-group">
+            <label for="sketch-number">رقم الكروكي *</label>
+            <input type="text" id="sketch-number" required placeholder="مثال: KR-7890" />
+          </div>
+
+          <div class="field-group">
+            <label for="owner-name">اسم المالك *</label>
+            <input type="text" id="owner-name" required placeholder="الاسم الثلاثي أو الكامل" />
+          </div>
+
+          <div class="field-group">
+            <label for="wilayat-area">الولاية / المنطقة</label>
+            <input type="text" id="wilayat-area" placeholder="مثال: عبري - المرتفعات" />
+          </div>
+
+          <div class="field-group">
+            <label for="area-usage">المساحة / الاستعمال</label>
+            <input type="text" id="area-usage" placeholder="مثال: 600 م² - سكني" />
+          </div>
+
+          <div class="field-group">
+            <label for="file-url">رابط الملف أو الصورة (اختياري)</label>
+            <input type="url" id="file-url" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="extracted-text">النص المستخرج من المسح / ملاحظات التسجيل</label>
+          <textarea id="extracted-text" rows="4" placeholder="يظهر هنا النص المقروء تلقائياً ليساعدك في البحث والمراجعة..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">حفظ السجل</button>
+          <button type="reset" class="btn btn-secondary" id="reset-form-btn">تفريغ الحقول</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
