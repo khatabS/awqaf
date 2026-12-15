@@ -437,11 +437,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwPbfRp6iIL3DlfaWb7EGOq
     });
   }
 
-  $('scan-file-input').addEventListener('change', async (e) => {
+  // نفس المعالجة للكاميرا ومعرض الصور؛ الصورة تُحوَّل دائماً إلى JPG
+  async function handleImageInput(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    if (!/^image\/(jpeg|png)$/.test(file.type)) {
-      $('ocr-progress').textContent = 'الصيغ المدعومة حالياً: JPG و PNG.';
+    if (file.type && !/^image\//.test(file.type)) {
+      $('ocr-progress').textContent = 'الملف المختار ليس صورة.';
       e.target.value = '';
       return;
     }
@@ -455,9 +456,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwPbfRp6iIL3DlfaWb7EGOq
       $('remove-image-btn').classList.remove('hidden');
       $('ocr-progress').textContent = 'الصورة جاهزة. اضغط "قراءة تلقائية" لتعبئة الحقول.';
     } catch (err) {
-      $('ocr-progress').textContent = err.message;
+      $('ocr-progress').textContent = err.message + ' جرّب صورة بصيغة JPG أو PNG.';
+    } finally {
+      e.target.value = ''; // يسمح باختيار نفس الصورة مرة أخرى
     }
-  });
+  }
+  $('scan-file-input').addEventListener('change', handleImageInput);
+  $('camera-file-input').addEventListener('change', handleImageInput);
 
   $('run-ocr-btn').addEventListener('click', async () => {
     if (!currentImage) return;
