@@ -116,7 +116,10 @@
           <h2>1. صورة الوثيقة والقراءة التلقائية</h2>
           <p class="hint">الحقل الإلزامي الوحيد هو رقم الكروكي. اختر صورة الملكية أو الكروكي أو التقطها بالكاميرا، ثم اضغط "قراءة تلقائية" لتعبئة الحقول الفارغة. راجع النتائج دائماً قبل الحفظ.</p>
           <div class="ocr-bar">
-            <input type="file" id="scan-file-input" accept="image/jpeg,image/png" capture="environment">
+            <label class="btn btn-secondary file-btn" for="camera-file-input">📷 التقاط بالكاميرا</label>
+            <input type="file" id="camera-file-input" class="visually-hidden" accept="image/*" capture="environment">
+            <label class="btn btn-secondary file-btn" for="scan-file-input">🖼️ اختيار من الصور</label>
+            <input type="file" id="scan-file-input" class="visually-hidden" accept="image/*">
             <button id="run-ocr-btn" class="btn btn-secondary" type="button" disabled>قراءة تلقائية</button>
             <button id="remove-image-btn" class="btn btn-ghost-dark btn-sm hidden" type="button">إزالة الصورة</button>
           </div>
