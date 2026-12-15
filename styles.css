@@ -30,6 +30,8 @@ body {
 
 .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
 .hidden { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.file-btn { display: inline-flex; align-items: center; gap: 6px; }
 
 /* الدخول */
 .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
