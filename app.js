@@ -1,5 +1,5 @@
 // ====== الإعداد: ضع هنا رابط نشر Apps Script (ينتهي بـ /exec) ======
-const API_URL = 'https://script.google.com/macros/s/PUT-YOUR-DEPLOYMENT-ID/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwPbfRp6iIL3DlfaWb7EGOqcrrC0spiL5gNA1Ndl8_6Nv-eDX1OBE6ZXPdVqoXmqKzlow/exec';
 
 (function () {
   'use strict';
